@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Planner Rio de Janeiro</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #1a7a5e;
+    --green-light: #e8f5f0;
+    --green-mid: #5db89a;
+    --sand: #f5efe6;
+    --sand-dark: #e8ddd0;
+    --text: #1c1c1c;
+    --text-muted: #7a7060;
+    --white: #ffffff;
+    --border: #ddd6ca;
+    --pink: #e8637a;
+    --blue: #3a7bd5;
+    --amber: #d4880a;
+    --purple: #7c5cbf;
+    --teal: #1D9E75;
+    --radius: 14px;
+    --radius-sm: 8px;
+    --shadow: 0 2px 16px rgba(0,0,0,0.08);
+    --shadow-lg: 0 8px 40px rgba(0,0,0,0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--sand);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 80px;
+  }
+
+  /* HEADER */
+  .app-header {
+    background: var(--green);
+    padding: 20px 20px 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .app-header::before {
+    content: '';
+    position: absolute;
+    bottom: -30px; right: -20px;
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.05);
+  }
+  .app-header::after {
+    content: '';
+    position: absolute;
+    top: -40px; right: 40px;
+    width: 100px; height: 100px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+  }
+  .header-top { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+  .header-icon { font-size: 24px; }
+  .header-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: white;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+  }
+  .header-sub { font-size: 13px; color: rgba(255,255,255,0.65); margin-bottom: 18px; }
+  .stats-row { display: flex; gap: 10px; }
+  .stat-pill {
+    background: rgba(255,255,255,0.12);
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.85);
+    display: flex; align-items: center; gap: 5px;
+  }
+  .stat-pill strong { color: white; font-weight: 500; }
+
+  /* MAIN */
+  .main { padding: 16px; max-width: 520px; margin: 0 auto; }
+
+  /* ADD DAY */
+  .section-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+    margin-top: 20px;
+  }
+
+  .add-day-card {
+    background: white;
+    border-radius: var(--radius);
+    border: 1.5px dashed var(--border);
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .add-day-row { display: flex; gap: 8px; margin-bottom: 8px; }
+  .add-day-row:last-child { margin-bottom: 0; }
+  .input-field {
+    flex: 1;
+    font-size: 14px;
+    padding: 10px 13px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--sand);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+    transition: border-color 0.15s;
+    min-width: 0;
+  }
+  .input-field:focus { border-color: var(--green); background: white; }
+  .input-field::placeholder { color: #b0a899; }
+  .btn-add-day {
+    background: var(--green);
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 10px 16px;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s;
+  }
+  .btn-add-day:hover { background: #145f49; }
+
+  /* DAY CARDS */
+  .day-card {
+    background: white;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    margin-bottom: 12px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transition: box-shadow 0.2s;
+  }
+  .day-card.open { box-shadow: var(--shadow-lg); }
+
+  .day-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .day-date-badge {
+    background: var(--green);
+    color: white;
+    border-radius: var(--radius-sm);
+    min-width: 44px;
+    text-align: center;
+    padding: 6px 8px;
+    flex-shrink: 0;
+  }
+  .day-date-badge .day-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1;
+  }
+  .day-date-badge .day-month {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    opacity: 0.85;
+  }
+  .day-info { flex: 1; min-width: 0; }
+  .day-title {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .day-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .day-progress {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .progress-dots { display: flex; gap: 3px; }
+  .p-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--sand-dark); }
+  .p-dot.done { background: var(--green); }
+  .chevron {
+    font-size: 16px;
+    color: var(--text-muted);
+    transition: transform 0.2s;
+    flex-shrink: 0;
+  }
+  .day-card.open .chevron { transform: rotate(180deg); }
+
+  .day-body {
+    display: none;
+    border-top: 1px solid var(--sand-dark);
+  }
+  .day-card.open .day-body { display: block; }
+
+  /* NOTE */
+  .day-note-wrap { padding: 10px 16px; border-bottom: 1px solid var(--sand-dark); }
+  .note-field {
+    width: 100%;
+    font-size: 13px;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--sand);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+    resize: none;
+    min-height: 52px;
+    transition: border-color 0.15s;
+  }
+  .note-field:focus { border-color: var(--green); background: white; }
+  .note-field::placeholder { color: #b0a899; }
+
+  /* ACTIVITIES */
+  .activities-wrap { padding: 10px 16px 14px; }
+
+  .activity-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--sand-dark);
+  }
+  .activity-item:last-child { border-bottom: none; }
+
+  .check-circle {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    cursor: pointer;
+    margin-top: 1px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .check-circle.checked { background: var(--green); border-color: var(--green); }
+  .check-circle svg { width: 11px; height: 11px; stroke: white; fill: none; stroke-width: 2.5; opacity: 0; transition: opacity 0.15s; }
+  .check-circle.checked svg { opacity: 1; }
+
+  .act-info { flex: 1; min-width: 0; }
+  .act-name {
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.35;
+    word-break: break-word;
+  }
+  .act-done .act-name { text-decoration: line-through; color: var(--text-muted); }
+  .act-meta { display: flex; align-items: center; gap: 6px; margin-top: 3px; flex-wrap: wrap; }
+  .act-time { font-size: 11px; color: var(--text-muted); }
+  .act-cat {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 1px 7px;
+    border-radius: 20px;
+  }
+  .cat-praia { background: #dceeff; color: #1a5fa8; }
+  .cat-cultura { background: #ece7f8; color: #5a3da0; }
+  .cat-comida { background: #fef0d6; color: #9a5e00; }
+  .cat-passeio { background: #e4f5eb; color: #1a6b3a; }
+  .cat-noite { background: #fde8ec; color: #b03050; }
+  .cat-outro { background: #f0ede8; color: #5a5040; }
+
+  .act-delete {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--border);
+    font-size: 16px;
+    padding: 2px 4px;
+    flex-shrink: 0;
+    line-height: 1;
+    transition: color 0.15s;
+  }
+  .act-delete:hover { color: var(--pink); }
+
+  /* ADD ACTIVITY FORM */
+  .add-act-form { padding: 10px 16px 14px; border-top: 1px solid var(--sand-dark); background: var(--sand); }
+  .add-act-row { display: flex; gap: 6px; margin-bottom: 6px; }
+  .add-act-row:last-child { margin-bottom: 0; }
+  .select-field {
+    font-size: 13px;
+    padding: 9px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: white;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+    cursor: pointer;
+  }
+  .select-field:focus { border-color: var(--green); }
+  .btn-add-act {
+    background: var(--green);
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 9px 14px;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.15s;
+    flex-shrink: 0;
+  }
+  .btn-add-act:hover { background: #145f49; }
+  .empty-act {
+    text-align: center;
+    padding: 16px 0 8px;
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+
+  /* EDITABLE TITLE */
+  .day-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+  }
+  .day-title { flex: 1; }
+  .btn-edit-title {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--text-muted);
+    padding: 2px 3px;
+    flex-shrink: 0;
+    line-height: 1;
+    opacity: 0;
+    transition: opacity 0.15s, color 0.15s;
+    border-radius: 4px;
+  }
+  .day-header:hover .btn-edit-title { opacity: 1; }
+  .btn-edit-title:hover { color: var(--green); background: var(--green-light); }
+
+  .day-title-input {
+    font-size: 15px;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    border: 1.5px solid var(--green);
+    border-radius: 6px;
+    padding: 2px 8px;
+    background: white;
+    outline: none;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .btn-edit-act {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--text-muted);
+    padding: 2px 3px;
+    flex-shrink: 0;
+    line-height: 1;
+    opacity: 0;
+    transition: opacity 0.15s, color 0.15s;
+    border-radius: 4px;
+  }
+  .activity-item:hover .btn-edit-act { opacity: 1; }
+  .btn-edit-act:hover { color: var(--green); background: var(--green-light); }
+
+  /* EDIT ACT MODAL */
+  .edit-act-modal {
+    display: none;
+    position: fixed; inset: 0;
+    z-index: 200;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .edit-act-modal.open { display: flex; }
+  .edit-act-backdrop {
+    position: absolute; inset: 0;
+    background: rgba(0,0,0,0.5);
+  }
+  .edit-act-box {
+    position: relative;
+    background: white;
+    border-radius: 20px 20px 0 0;
+    padding: 22px 18px 36px;
+    width: 100%;
+    max-width: 520px;
+    z-index: 1;
+  }
+  .edit-act-box h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    margin-bottom: 14px;
+  }
+  .edit-act-box .input-field,
+  .edit-act-box .select-field {
+    width: 100%;
+    margin-bottom: 10px;
+    font-size: 14px;
+  }
+  .edit-act-actions { display: flex; gap: 8px; margin-top: 4px; }
+  .btn-save-act {
+    flex: 1;
+    background: var(--green);
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 11px;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn-save-act:hover { background: #145f49; }
+  .btn-cancel-act {
+    background: var(--sand);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 11px 16px;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+  }
+
+  /* REORDER BUTTONS */
+  .act-reorder {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    flex-shrink: 0;
+    margin-left: -2px;
+  }
+  .btn-move {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--border);
+    font-size: 11px;
+    line-height: 1;
+    padding: 1px 3px;
+    transition: color 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .btn-move:hover { color: var(--green); }
+  .btn-move:disabled { opacity: 0.2; cursor: default; }
+
+  /* DELETE DAY */
+  .day-actions { padding: 8px 16px 12px; display: flex; justify-content: flex-end; }
+  .btn-del-day {
+    font-size: 12px;
+    color: var(--text-muted);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px 0;
+    font-family: 'DM Sans', sans-serif;
+    transition: color 0.15s;
+  }
+  .btn-del-day:hover { color: var(--pink); }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-muted);
+  }
+  .empty-icon { font-size: 40px; margin-bottom: 10px; }
+  .empty-state p { font-size: 14px; line-height: 1.6; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--sand-dark); border-radius: 3px; }
+
+  @media (max-width: 400px) {
+    .header-title { font-size: 19px; }
+    .add-day-row { flex-wrap: wrap; }
+    .input-field[type="date"], .input-field[type="text"].day-name-input { flex: 1 1 100%; }
+  }
+
+  /* GPS BUTTON */
+  .btn-gps {
+    position: absolute;
+    top: 18px; right: 16px;
+    background: rgba(255,255,255,0.15);
+    border: 1.5px solid rgba(255,255,255,0.3);
+    border-radius: 50px;
+    color: white;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    padding: 7px 14px;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 6px;
+    transition: background 0.2s, border-color 0.2s;
+    z-index: 10;
+  }
+  .btn-gps:hover { background: rgba(255,255,255,0.22); border-color: rgba(255,255,255,0.5); }
+  .btn-gps.loading { opacity: 0.7; pointer-events: none; }
+  .gps-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #7fffd4;
+    flex-shrink: 0;
+    animation: gpsPulse 1.4s ease-in-out infinite;
+  }
+  @keyframes gpsPulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.7)} }
+  .gps-dot.off { background: rgba(255,255,255,0.4); animation: none; }
+
+  /* SUGGESTIONS PANEL */
+  .sugg-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 100;
+    backdrop-filter: blur(3px);
+  }
+  .sugg-overlay.open { display: block; }
+
+  .sugg-panel {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: var(--sand);
+    border-radius: 20px 20px 0 0;
+    z-index: 101;
+    max-height: 82vh;
+    overflow-y: auto;
+    transform: translateY(100%);
+    transition: transform 0.35s cubic-bezier(0.32, 0.72, 0, 1);
+    padding-bottom: 24px;
+  }
+  .sugg-panel.open { transform: translateY(0); }
+
+  .sugg-handle {
+    width: 38px; height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin: 12px auto 0;
+  }
+  .sugg-header {
+    padding: 14px 18px 10px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .sugg-header-icon { font-size: 20px; }
+  .sugg-header-text { flex: 1; }
+  .sugg-header-text h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.2;
+  }
+  .sugg-header-text p { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .btn-close-sugg {
+    background: var(--sand-dark);
+    border: none;
+    border-radius: 50%;
+    width: 30px; height: 30px;
+    font-size: 16px;
+    cursor: pointer;
+    color: var(--text-muted);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.15s;
+  }
+  .btn-close-sugg:hover { background: var(--border); }
+
+  /* FILTER BAR */
+  .sugg-filters {
+    display: flex;
+    gap: 6px;
+    padding: 0 16px 12px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .sugg-filters::-webkit-scrollbar { display: none; }
+  .filter-chip {
+    flex-shrink: 0;
+    padding: 6px 12px;
+    border-radius: 20px;
+    border: 1.5px solid var(--border);
+    background: white;
+    font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .filter-chip.active {
+    background: var(--green);
+    border-color: var(--green);
+    color: white;
+  }
+
+  /* SUGGESTION CARDS */
+  .sugg-list { padding: 0 16px; }
+  .sugg-card {
+    background: white;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    margin-bottom: 10px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    animation: fadeSlide 0.3s ease both;
+  }
+  @keyframes fadeSlide { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+  .sugg-card:nth-child(1) { animation-delay: 0.05s }
+  .sugg-card:nth-child(2) { animation-delay: 0.1s }
+  .sugg-card:nth-child(3) { animation-delay: 0.15s }
+  .sugg-card:nth-child(4) { animation-delay: 0.2s }
+  .sugg-card:nth-child(5) { animation-delay: 0.25s }
+
+  .sugg-card-body { padding: 13px 14px 11px; }
+  .sugg-card-top { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 6px; }
+  .sugg-emoji { font-size: 22px; flex-shrink: 0; line-height: 1.2; }
+  .sugg-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.3;
+  }
+  .sugg-badge {
+    font-size: 10px;
+    font-weight: 500;
+    padding: 2px 7px;
+    border-radius: 10px;
+    margin-left: 4px;
+    vertical-align: middle;
+  }
+  .sugg-desc { font-size: 12px; color: var(--text-muted); line-height: 1.5; margin-bottom: 10px; }
+  .sugg-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .sugg-tag {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: var(--green-light);
+    color: var(--green);
+    font-weight: 500;
+  }
+  .sugg-distance { font-size: 11px; color: var(--text-muted); }
+  .sugg-card-footer {
+    border-top: 1px solid var(--sand-dark);
+    padding: 9px 14px;
+    display: flex; gap: 7px;
+  }
+  .btn-add-sugg {
+    flex: 1;
+    background: var(--green);
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn-add-sugg:hover { background: #145f49; }
+  .btn-add-sugg.added { background: var(--text-muted); pointer-events: none; }
+  .btn-maps-sugg {
+    background: var(--sand);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+    font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    text-decoration: none;
+    display: flex; align-items: center; gap: 4px;
+    transition: background 0.15s;
+    white-space: nowrap;
+  }
+  .btn-maps-sugg:hover { background: var(--sand-dark); }
+
+  /* LOADING STATE */
+  .sugg-loading {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-muted);
+  }
+  .sugg-loading-spinner {
+    width: 36px; height: 36px;
+    border: 3px solid var(--sand-dark);
+    border-top-color: var(--green);
+    border-radius: 50%;
+    margin: 0 auto 14px;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .sugg-loading p { font-size: 13px; line-height: 1.6; }
+
+  /* ADD TO DAY MODAL */
+  .add-to-day-modal {
+    display: none;
+    position: fixed; inset: 0;
+    z-index: 200;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .add-to-day-modal.open { display: flex; }
+  .add-to-day-backdrop {
+    position: absolute; inset: 0;
+    background: rgba(0,0,0,0.5);
+  }
+  .add-to-day-box {
+    position: relative;
+    background: white;
+    border-radius: 20px 20px 0 0;
+    padding: 20px 18px 32px;
+    width: 100%;
+    max-width: 520px;
+    z-index: 1;
+  }
+  .add-to-day-box h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    margin-bottom: 4px;
+  }
+  .add-to-day-box p { font-size: 12px; color: var(--text-muted); margin-bottom: 16px; }
+  .day-pick-list { display: flex; flex-direction: column; gap: 7px; max-height: 260px; overflow-y: auto; }
+  .day-pick-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .day-pick-item:hover { border-color: var(--green); background: var(--green-light); }
+  .day-pick-badge {
+    background: var(--green);
+    color: white;
+    border-radius: 6px;
+    padding: 3px 7px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .day-pick-name { font-size: 13px; font-weight: 500; flex: 1; }
+  .no-days-msg { text-align: center; padding: 16px; font-size: 13px; color: var(--text-muted); }
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div class="header-top">
+    <span class="header-icon">🌊</span>
+    <div class="header-title">Planner Rio de Janeiro</div>
+  </div>
+  <button class="btn-gps" id="btn-gps" onclick="openSuggestions()">
+    <span class="gps-dot off" id="gps-dot"></span>
+    <span id="gps-label">Sugestões por GPS</span>
+  </button>
+  <div class="header-sub">Organize os rolês da semana de férias</div>
+  <div class="stats-row">
+    <div class="stat-pill">📅 <strong id="stat-days">0</strong> dias</div>
+    <div class="stat-pill">🗓 <strong id="stat-roles">0</strong> rolês</div>
+    <div class="stat-pill">✅ <strong id="stat-done">0</strong> feitos</div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="section-label">Adicionar dia</div>
+  <div class="add-day-card">
+    <div class="add-day-row">
+      <input type="date" id="new-day-date" class="input-field" />
+      <input type="text" id="new-day-name" class="input-field day-name-input" placeholder="Nome do dia (ex: Chegada, Praia…)" />
+    </div>
+    <div class="add-day-row">
+      <button class="btn-add-day" style="width:100%" onclick="addDay()">+ Adicionar dia ao planner</button>
+    </div>
+  </div>
+
+  <div class="section-label">Roteiro</div>
+  <div style="display:flex;gap:8px;margin-bottom:12px">
+    <button onclick="exportData()" style="flex:1;background:white;border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:9px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:border-color 0.15s" onmouseover="this.style.borderColor='var(--green)'" onmouseout="this.style.borderColor='var(--border)'">⬇️ Exportar dados</button>
+    <label style="flex:1;background:white;border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:9px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:border-color 0.15s" onmouseover="this.style.borderColor='var(--green)'" onmouseout="this.style.borderColor='var(--border)'">⬆️ Importar dados<input type="file" accept=".json" onchange="importData(event)" style="display:none"/></label>
+  </div>
+  <div id="days-list"></div>
+</div>
+
+<!-- EDIT ACTIVITY MODAL -->
+<div class="edit-act-modal" id="edit-act-modal">
+  <div class="edit-act-backdrop" onclick="closeEditAct()"></div>
+  <div class="edit-act-box">
+    <h3>✏️ Editar rolê</h3>
+    <input type="text" id="edit-act-name" class="input-field" placeholder="Nome do rolê..." />
+    <input type="time" id="edit-act-time" class="input-field" />
+    <select id="edit-act-cat" class="select-field">
+      <option value="praia">🏖 Praia</option>
+      <option value="cultura">🎭 Cultura</option>
+      <option value="comida">🍽 Comida</option>
+      <option value="passeio">🚶 Passeio</option>
+      <option value="noite">🌙 Noite</option>
+      <option value="outro">📌 Outro</option>
+    </select>
+    <div class="edit-act-actions">
+      <button class="btn-cancel-act" onclick="closeEditAct()">Cancelar</button>
+      <button class="btn-save-act" onclick="saveEditAct()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- SUGGESTIONS OVERLAY -->
+<div class="sugg-overlay" id="sugg-overlay" onclick="closeSuggestions()"></div>
+<div class="sugg-panel" id="sugg-panel">
+  <div class="sugg-handle"></div>
+  <div class="sugg-header">
+    <span class="sugg-header-icon">📍</span>
+    <div class="sugg-header-text">
+      <h2>Sugestões perto de você</h2>
+      <p id="sugg-location-label">Detectando localização...</p>
+    </div>
+    <button class="btn-close-sugg" onclick="closeSuggestions()">✕</button>
+  </div>
+  <div class="sugg-filters" id="sugg-filters">
+    <button class="filter-chip active" data-cat="tudo" onclick="selectFilter(this)">✨ Tudo</button>
+    <button class="filter-chip" data-cat="praia" onclick="selectFilter(this)">🏖 Praia</button>
+    <button class="filter-chip" data-cat="comida" onclick="selectFilter(this)">🍽 Comida</button>
+    <button class="filter-chip" data-cat="cultura" onclick="selectFilter(this)">🎭 Cultura</button>
+    <button class="filter-chip" data-cat="passeio" onclick="selectFilter(this)">🚶 Passeio</button>
+    <button class="filter-chip" data-cat="noite" onclick="selectFilter(this)">🌙 Noite</button>
+    <button class="filter-chip" data-cat="compras" onclick="selectFilter(this)">🛍 Compras</button>
+  </div>
+  <div class="sugg-list" id="sugg-list">
+    <div class="sugg-loading">
+      <div class="sugg-loading-spinner"></div>
+      <p>Buscando sua localização<br>e gerando sugestões...</p>
+    </div>
+  </div>
+</div>
+
+<!-- ADD TO DAY MODAL -->
+<div class="add-to-day-modal" id="add-day-modal">
+  <div class="add-to-day-backdrop" onclick="closeAddModal()"></div>
+  <div class="add-to-day-box">
+    <h3>Adicionar ao planner</h3>
+    <p id="adding-sugg-name" style="font-size:13px;color:var(--text);font-weight:500;margin-bottom:4px"></p>
+    <p>Selecione em qual dia adicionar:</p>
+    <div class="day-pick-list" id="day-pick-list"></div>
+  </div>
+</div>
+
+<script>
+let days = [];
+
+function save() {
+  try { localStorage.setItem('planner-rio', JSON.stringify(days)); } catch(e) {}
+}
+function load() {
+  try {
+    const d = localStorage.getItem('planner-rio');
+    if (d) days = JSON.parse(d);
+  } catch(e) {}
+}
+
+load();
+render();
+
+function addDay() {
+  const dateEl = document.getElementById('new-day-date');
+  const nameEl = document.getElementById('new-day-name');
+  const date = dateEl.value;
+  const name = nameEl.value.trim();
+  if (!date && !name) { nameEl.focus(); return; }
+  days.push({ id: Date.now(), date, name: name || 'Dia ' + (days.length + 1), open: true, note: '', activities: [] });
+  days.sort((a,b) => (a.date||'zzz').localeCompare(b.date||'zzz'));
+  dateEl.value = '';
+  nameEl.value = '';
+  save();
+  render();
+}
+
+function deleteDay(id) {
+  if (!confirm('Remover este dia?')) return;
+  days = days.filter(d => d.id !== id);
+  save();
+  render();
+}
+
+function toggleDay(id) {
+  const d = days.find(x => x.id === id);
+  if (d) d.open = !d.open;
+  render();
+}
+
+function addActivity(id) {
+  const d = days.find(x => x.id === id);
+  if (!d) return;
+  const nameEl = document.getElementById('act-name-' + id);
+  const timeEl = document.getElementById('act-time-' + id);
+  const catEl = document.getElementById('act-cat-' + id);
+  const name = nameEl.value.trim();
+  if (!name) { nameEl.focus(); return; }
+  d.activities.push({ id: Date.now(), name, time: timeEl.value, cat: catEl.value, done: false });
+  d.activities.sort((a,b) => (a.time||'zz').localeCompare(b.time||'zz'));
+  nameEl.value = '';
+  timeEl.value = '';
+  save();
+  render();
+}
+
+function toggleAct(dayId, actId) {
+  const d = days.find(x => x.id === dayId);
+  if (!d) return;
+  const a = d.activities.find(x => x.id === actId);
+  if (a) a.done = !a.done;
+  save();
+  render();
+}
+
+function deleteAct(dayId, actId) {
+  const d = days.find(x => x.id === dayId);
+  if (!d) return;
+  d.activities = d.activities.filter(x => x.id !== actId);
+  save();
+  render();
+}
+
+function saveNote(id) {
+  const d = days.find(x => x.id === id);
+  if (!d) return;
+  const el = document.getElementById('note-' + id);
+  if (el) d.note = el.value;
+  save();
+}
+
+function catLabel(c) {
+  return { praia:'🏖 Praia', cultura:'🎭 Cultura', comida:'🍽 Comida', passeio:'🚶 Passeio', noite:'🌙 Noite', outro:'📌 Outro' }[c] || c;
+}
+
+function formatDate(dateStr) {
+  if (!dateStr) return null;
+  try {
+    const [y,m,d] = dateStr.split('-').map(Number);
+    const months = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+    const weekdays = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+    const dt = new Date(y, m-1, d);
+    return { day: d, month: months[m-1], weekday: weekdays[dt.getDay()] };
+  } catch(e) { return null; }
+}
+
+function render() {
+  const container = document.getElementById('days-list');
+  let totalRoles = 0, totalDone = 0;
+  days.forEach(d => {
+    totalRoles += d.activities.length;
+    totalDone += d.activities.filter(a => a.done).length;
+  });
+  document.getElementById('stat-days').textContent = days.length;
+  document.getElementById('stat-roles').textContent = totalRoles;
+  document.getElementById('stat-done').textContent = totalDone;
+
+  if (days.length === 0) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">🗺️</div><p>Nenhum dia adicionado ainda.<br>Comece adicionando o primeiro dia acima!</p></div>`;
+    return;
+  }
+
+  container.innerHTML = days.map(d => {
+    const fd = formatDate(d.date);
+    const totalA = d.activities.length;
+    const doneA = d.activities.filter(a => a.done).length;
+    const dots = d.activities.slice(0,6).map(a => `<div class="p-dot${a.done?' done':''}"></div>`).join('');
+    const metaStr = [fd ? fd.weekday : null, totalA + ' rolê' + (totalA!==1?'s':'')].filter(Boolean).join(' · ');
+
+    const actHtml = d.activities.length === 0
+      ? `<div class="empty-act">Nenhum rolê ainda — adicione abaixo ✨</div>`
+      : d.activities.map((a, idx) => `
+        <div class="activity-item${a.done?' act-done':''}" id="act-item-${d.id}-${a.id}">
+          <div class="act-reorder">
+            <button class="btn-move" onclick="moveAct(${d.id},${a.id},-1)" ${idx===0?'disabled':''} title="Mover para cima">▲</button>
+            <button class="btn-move" onclick="moveAct(${d.id},${a.id},1)" ${idx===d.activities.length-1?'disabled':''} title="Mover para baixo">▼</button>
+          </div>
+          <div class="check-circle${a.done?' checked':''}" onclick="toggleAct(${d.id},${a.id})">
+            <svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg>
+          </div>
+          <div class="act-info">
+            <div class="act-name">${escHtml(a.name)}</div>
+            ${(a.time||a.cat)?`<div class="act-meta">${a.time?`<span class="act-time">⏰ ${a.time}</span>`:''}${a.cat?`<span class="act-cat cat-${a.cat}">${catLabel(a.cat)}</span>`:''}</div>`:''}
+          </div>
+          <button class="btn-edit-act" onclick="startEditAct(event,${d.id},${a.id})" title="Editar rolê">✏️</button>
+          <button class="act-delete" onclick="deleteAct(${d.id},${a.id})" aria-label="Remover">×</button>
+        </div>
+      `).join('');
+
+    return `
+    <div class="day-card${d.open?' open':''}" id="daycard-${d.id}">
+      <div class="day-header" onclick="toggleDay(${d.id})">
+        ${fd
+          ? `<div class="day-date-badge"><div class="day-num">${fd.day}</div><div class="day-month">${fd.month}</div></div>`
+          : `<div class="day-date-badge" style="background:var(--text-muted)"><div class="day-num" style="font-size:15px">—</div><div class="day-month">sem data</div></div>`
+        }
+        <div class="day-info">
+          <div class="day-title-wrap">
+            <div class="day-title" id="day-title-${d.id}">${escHtml(d.name)}</div>
+            <button class="btn-edit-title" onclick="startEditTitle(event,${d.id})" title="Editar nome do dia">✏️</button>
+          </div>
+          <div class="day-meta">${metaStr}</div>
+        </div>
+        <div class="day-progress">
+          <div class="progress-dots">${dots}</div>
+          <span class="chevron">⌄</span>
+        </div>
+      </div>
+
+      <div class="day-body">
+        <div class="day-note-wrap">
+          <textarea class="note-field" id="note-${d.id}" placeholder="📝 Notas, endereços, reservas..." rows="2" oninput="saveNote(${d.id})">${escHtml(d.note||'')}</textarea>
+        </div>
+
+        <div class="activities-wrap">
+          ${actHtml}
+        </div>
+
+        <div class="add-act-form">
+          <div class="add-act-row">
+            <input type="text" id="act-name-${d.id}" class="input-field" placeholder="Adicionar rolê..."
+              onkeydown="if(event.key==='Enter')addActivity(${d.id})" style="flex:1" />
+            <button class="btn-add-act" onclick="addActivity(${d.id})" aria-label="Adicionar">+</button>
+          </div>
+          <div class="add-act-row">
+            <input type="time" id="act-time-${d.id}" class="input-field" style="width:110px;flex:none" />
+            <select id="act-cat-${d.id}" class="select-field" style="flex:1">
+              <option value="praia">🏖 Praia</option>
+              <option value="cultura">🎭 Cultura</option>
+              <option value="comida">🍽 Comida</option>
+              <option value="passeio">🚶 Passeio</option>
+              <option value="noite">🌙 Noite</option>
+              <option value="outro">📌 Outro</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="day-actions">
+          <button class="btn-del-day" onclick="deleteDay(${d.id})">🗑 Remover este dia</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+let editingAct = { dayId: null, actId: null };
+
+function startEditAct(e, dayId, actId) {
+  e.stopPropagation();
+  const d = days.find(x => x.id === dayId);
+  if (!d) return;
+  const a = d.activities.find(x => x.id === actId);
+  if (!a) return;
+  editingAct = { dayId, actId };
+  document.getElementById('edit-act-name').value = a.name;
+  document.getElementById('edit-act-time').value = a.time || '';
+  document.getElementById('edit-act-cat').value = a.cat || 'outro';
+  document.getElementById('edit-act-modal').classList.add('open');
+  setTimeout(() => document.getElementById('edit-act-name').focus(), 100);
+}
+
+function closeEditAct() {
+  document.getElementById('edit-act-modal').classList.remove('open');
+  editingAct = { dayId: null, actId: null };
+}
+
+function saveEditAct() {
+  const { dayId, actId } = editingAct;
+  const d = days.find(x => x.id === dayId);
+  if (!d) return;
+  const a = d.activities.find(x => x.id === actId);
+  if (!a) return;
+  const name = document.getElementById('edit-act-name').value.trim();
+  if (!name) { document.getElementById('edit-act-name').focus(); return; }
+  a.name = name;
+  a.time = document.getElementById('edit-act-time').value;
+  a.cat = document.getElementById('edit-act-cat').value;
+  save();
+  render();
+  closeEditAct();
+  showToast('✅ Rolê atualizado!');
+}
+
+function moveAct(dayId, actId, dir) {
+  const d = days.find(x => x.id === dayId);
+  if (!d) return;
+  const idx = d.activities.findIndex(x => x.id === actId);
+  if (idx < 0) return;
+  const newIdx = idx + dir;
+  if (newIdx < 0 || newIdx >= d.activities.length) return;
+  const tmp = d.activities[idx];
+  d.activities[idx] = d.activities[newIdx];
+  d.activities[newIdx] = tmp;
+  // Keep day open
+  d.open = true;
+  save();
+  render();
+}
+
+function startEditTitle(e, dayId) {
+  e.stopPropagation();
+  const d = days.find(x => x.id === dayId);
+  if (!d) return;
+  const titleEl = document.getElementById('day-title-' + dayId);
+  if (!titleEl) return;
+  const wrap = titleEl.parentElement;
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.className = 'day-title-input';
+  input.value = d.name;
+  wrap.replaceChild(input, titleEl);
+  input.focus();
+  input.select();
+
+  function commit() {
+    const val = input.value.trim();
+    if (val) d.name = val;
+    save();
+    render();
+  }
+  input.addEventListener('blur', commit);
+  input.addEventListener('keydown', ev => {
+    if (ev.key === 'Enter') { ev.preventDefault(); input.blur(); }
+    if (ev.key === 'Escape') { input.value = d.name; input.blur(); }
+  });
+}
+
+function exportData() {
+  const data = localStorage.getItem('planner-rio');
+  if (!data || data === '[]') { showToast('Nenhum dado para exportar!'); return; }
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'planner-rio.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('✅ Dados exportados!');
+}
+
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (!Array.isArray(parsed)) throw new Error('Formato inválido');
+      localStorage.setItem('planner-rio', JSON.stringify(parsed));
+      days = parsed;
+      save();
+      render();
+      showToast('✅ Dados importados com sucesso!');
+    } catch(err) {
+      showToast('❌ Arquivo inválido. Use um arquivo exportado pelo planner.');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+// ─── GPS + AI SUGGESTIONS ──────────────────────────────
+let userLocation = null;
+let currentSuggestions = [];
+let activeFilter = 'tudo';
+let pendingSugg = null;
+
+function openSuggestions() {
+  document.getElementById('sugg-overlay').classList.add('open');
+  document.getElementById('sugg-panel').classList.add('open');
+  if (!userLocation) {
+    fetchLocation();
+  }
+}
+
+function closeSuggestions() {
+  document.getElementById('sugg-overlay').classList.remove('open');
+  document.getElementById('sugg-panel').classList.remove('open');
+}
+
+function fetchLocation() {
+  const btn = document.getElementById('btn-gps');
+  const dot = document.getElementById('gps-dot');
+  const label = document.getElementById('gps-label');
+  btn.classList.add('loading');
+  dot.classList.remove('off');
+  label.textContent = 'Detectando...';
+
+  if (!navigator.geolocation) {
+    useDefaultLocation();
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      userLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+      btn.classList.remove('loading');
+      label.textContent = 'Sugestões por GPS ✓';
+      reverseGeocode(userLocation.lat, userLocation.lng);
+      fetchSuggestions();
+    },
+    err => {
+      useDefaultLocation();
+    },
+    { timeout: 8000, maximumAge: 300000 }
+  );
+}
+
+function useDefaultLocation() {
+  // Default: Copacabana, Rio
+  userLocation = { lat: -22.9707, lng: -43.1822, neighborhood: 'Copacabana' };
+  const btn = document.getElementById('btn-gps');
+  const label = document.getElementById('gps-label');
+  btn.classList.remove('loading');
+  label.textContent = 'Sugestões (Rio)';
+  document.getElementById('sugg-location-label').textContent = '📍 Rio de Janeiro (localização padrão)';
+  fetchSuggestions();
+}
+
+async function reverseGeocode(lat, lng) {
+  // Use a free nominatim reverse geocode to get neighborhood
+  try {
+    const r = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&accept-language=pt-BR`);
+    const data = await r.json();
+    const neighborhood = data.address?.suburb || data.address?.neighbourhood || data.address?.city_district || data.address?.city || 'Rio de Janeiro';
+    userLocation.neighborhood = neighborhood;
+    document.getElementById('sugg-location-label').textContent = `📍 ${neighborhood}, Rio de Janeiro`;
+    document.getElementById('gps-label').textContent = `${neighborhood}`;
+  } catch(e) {
+    document.getElementById('sugg-location-label').textContent = '📍 Rio de Janeiro';
+  }
+}
+
+function getTimeOfDay() {
+  const h = new Date().getHours();
+  if (h >= 5 && h < 12) return 'manhã';
+  if (h >= 12 && h < 17) return 'tarde';
+  if (h >= 17 && h < 21) return 'fim de tarde / início da noite';
+  return 'noite';
+}
+
+async function fetchSuggestions() {
+  const listEl = document.getElementById('sugg-list');
+  listEl.innerHTML = `<div class="sugg-loading"><div class="sugg-loading-spinner"></div><p>Gerando sugestões personalizadas com IA...</p></div>`;
+
+  const neighborhood = userLocation.neighborhood || 'Rio de Janeiro';
+  const lat = userLocation.lat.toFixed(4);
+  const lng = userLocation.lng.toFixed(4);
+  const timeOfDay = getTimeOfDay();
+  const catFilter = activeFilter === 'tudo' ? 'todas as categorias (praia, comida, cultura, passeio, noite, compras)' : activeFilter;
+
+  const prompt = `Você é um guia local especialista no Rio de Janeiro. O usuário está em ${neighborhood} (coordenadas: ${lat}, ${lng}) e quer sugestões para ${timeOfDay} na categoria: ${catFilter}.
+
+Retorne SOMENTE um JSON válido com exatamente 5 sugestões. Sem texto antes ou depois, sem markdown, sem backticks. O JSON deve ser assim:
+{
+  "suggestions": [
+    {
+      "emoji": "🏖",
+      "name": "Nome do local",
+      "desc": "Descrição breve e animada em português, máximo 2 linhas. Diga por que vale a pena agora.",
+      "tags": ["tag1","tag2"],
+      "cat": "praia|comida|cultura|passeio|noite|compras",
+      "mapsQuery": "Nome do local Rio de Janeiro",
+      "distance": "~X min de ${neighborhood}"
+    }
+  ]
+}
+
+Regras:
+- Locais reais e conhecidos do Rio de Janeiro
+- Adequados para ${timeOfDay}
+- Próximos ou acessíveis a partir de ${neighborhood}
+- Descrições em português, divertidas e informativas
+- Variar os bairros e tipos de experiência`;
+
+  try {
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1000,
+        messages: [{ role: "user", content: prompt }]
+      })
+    });
+    const data = await response.json();
+    const text = data.content.map(i => i.text || '').join('');
+    const clean = text.replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(clean);
+    currentSuggestions = parsed.suggestions || [];
+    renderSuggestions(currentSuggestions);
+  } catch(e) {
+    listEl.innerHTML = `<div class="sugg-loading"><p>❌ Não foi possível carregar sugestões.<br><small>Verifique sua conexão e tente novamente.</small></p></div>`;
+  }
+}
+
+function selectFilter(el) {
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  activeFilter = el.dataset.cat;
+  if (userLocation) fetchSuggestions();
+}
+
+function renderSuggestions(list) {
+  const listEl = document.getElementById('sugg-list');
+  if (!list.length) {
+    listEl.innerHTML = `<div class="sugg-loading"><p>Nenhuma sugestão encontrada para este filtro.</p></div>`;
+    return;
+  }
+  const catColors = {
+    praia: 'background:#dceeff;color:#1a5fa8',
+    comida: 'background:#fef0d6;color:#9a5e00',
+    cultura: 'background:#ece7f8;color:#5a3da0',
+    passeio: 'background:#e4f5eb;color:#1a6b3a',
+    noite: 'background:#fde8ec;color:#b03050',
+    compras: 'background:#fff0e4;color:#9a4a00'
+  };
+  listEl.innerHTML = list.map((s, i) => {
+    const style = catColors[s.cat] || 'background:#f0ede8;color:#5a5040';
+    const tags = (s.tags||[]).map(t => `<span class="sugg-tag">${t}</span>`).join('');
+    const mapsUrl = `https://www.google.com/maps/search/${encodeURIComponent(s.mapsQuery || s.name + ' Rio de Janeiro')}`;
+    return `
+    <div class="sugg-card">
+      <div class="sugg-card-body">
+        <div class="sugg-card-top">
+          <span class="sugg-emoji">${s.emoji}</span>
+          <div>
+            <div class="sugg-name">${s.name} <span class="sugg-badge" style="${style}">${s.cat}</span></div>
+          </div>
+        </div>
+        <div class="sugg-desc">${s.desc}</div>
+        <div class="sugg-meta">
+          ${tags}
+          ${s.distance ? `<span class="sugg-distance">📍 ${s.distance}</span>` : ''}
+        </div>
+      </div>
+      <div class="sugg-card-footer">
+        <button class="btn-add-sugg" id="btn-add-${i}" onclick="promptAddToDay(${i})">+ Adicionar ao planner</button>
+        <a class="btn-maps-sugg" href="${mapsUrl}" target="_blank">🗺 Maps</a>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── Add to day flow ────────────────────
+function promptAddToDay(suggIdx) {
+  pendingSugg = currentSuggestions[suggIdx];
+  const modal = document.getElementById('add-day-modal');
+  const nameEl = document.getElementById('adding-sugg-name');
+  const listEl = document.getElementById('day-pick-list');
+  nameEl.textContent = `${pendingSugg.emoji} ${pendingSugg.name}`;
+  if (days.length === 0) {
+    listEl.innerHTML = `<div class="no-days-msg">Nenhum dia no planner ainda.<br>Adicione um dia primeiro!</div>`;
+  } else {
+    listEl.innerHTML = days.map(d => {
+      const fd = formatDate(d.date);
+      const badge = fd ? `${fd.day} ${fd.month}` : '—';
+      return `<div class="day-pick-item" onclick="addSuggToDay(${d.id})">
+        <span class="day-pick-badge">${badge}</span>
+        <span class="day-pick-name">${escHtml(d.name)}</span>
+        <span style="color:var(--text-muted);font-size:12px">${d.activities.length} rolê${d.activities.length!==1?'s':''}</span>
+      </div>`;
+    }).join('');
+  }
+  modal.classList.add('open');
+}
+
+function closeAddModal() {
+  document.getElementById('add-day-modal').classList.remove('open');
+  pendingSugg = null;
+}
+
+function addSuggToDay(dayId) {
+  if (!pendingSugg) return;
+  const d = days.find(x => x.id === dayId);
+  if (!d) return;
+  d.activities.push({
+    id: Date.now(),
+    name: `${pendingSugg.emoji} ${pendingSugg.name}`,
+    time: '',
+    cat: pendingSugg.cat || 'outro',
+    done: false
+  });
+  save();
+  render();
+  closeAddModal();
+  // Mark the button as added
+  const idx = currentSuggestions.indexOf(pendingSugg);
+  const btn = document.getElementById('btn-add-' + idx);
+  if (btn) { btn.textContent = '✓ Adicionado!'; btn.classList.add('added'); }
+  // Show a brief toast
+  showToast(`${pendingSugg.emoji} ${pendingSugg.name} adicionado a "${d.name}"!`);
+}
+
+function showToast(msg) {
+  let t = document.getElementById('toast');
+  if (!t) {
+    t = document.createElement('div');
+    t.id = 'toast';
+    t.style.cssText = 'position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#1c1c1c;color:white;padding:10px 18px;border-radius:50px;font-size:13px;font-family:DM Sans,sans-serif;z-index:999;transition:opacity 0.3s;white-space:nowrap;box-shadow:0 4px 20px rgba(0,0,0,0.3)';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.style.opacity = '1';
+  clearTimeout(t._timeout);
+  t._timeout = setTimeout(() => { t.style.opacity = '0'; }, 2800);
+}
+
+// ─────────────────────────────────────────────────
+
+function escHtml(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>
